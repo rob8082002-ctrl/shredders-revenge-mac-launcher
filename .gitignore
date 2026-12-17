@@ -1,0 +1,9 @@
+*
+!/.gitignore
+!/README.md
+!/patch-runtime.sh
+!/build.sh
+!/run-clean.sh
+!/Info.plist
+!/LICENSE
+!/*.cs
