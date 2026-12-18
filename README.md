@@ -79,3 +79,7 @@ factory-fresh Mac and other OS or dependency versions remain untested.
 
 The launcher source is MIT licensed. The license covers this repository's
 original code and does not grant rights to the game or upstream dependencies.
+
+## Support
+
+[Support Robert McNiel’s porting work on Venmo](https://www.venmo.com/u/Rob808_2002).
