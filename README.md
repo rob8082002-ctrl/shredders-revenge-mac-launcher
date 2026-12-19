@@ -11,6 +11,22 @@ depot **1361511**. The newer Linux-only depot **1361512** is a different
 runtime and is unsupported. The builder checks the three managed input
 assemblies before it does any patching.
 
+## Import, Build, and Play
+
+On an Apple Silicon Mac with macOS 14 or later, install the tools listed below and obtain your own Steam files. From this source checkout, run:
+
+```sh
+bash make-launcher.sh
+open "Shredders Revenge Mac Launcher.app"
+```
+
+1. Under **Steam game files**, choose the folder containing `TMNT.exe`, `ParisEngine.dll`, and `Content`. The launcher checks that this is the supported Steam game build.
+2. Under **Dimension Shellshock**, select the separate DLC depot if its assets are missing from your base files. **Radical Reptiles** data comes with the supported base files. Steam verifies ownership of both DLCs when you play.
+3. Click **Build App…** and choose a new app path outside the input folders. The build runs in the background. **Open Build Log** shows details if it fails.
+4. Keep Steam running and signed in, then click **Play**. The launcher remembers your input folders and the app it built.
+
+Only the launcher source and build scripts are distributed. The launcher and playable app are built locally.
+
 ## Build on Apple Silicon
 
 Install Steam, the Xcode Command Line Tools, and Homebrew. In Terminal:

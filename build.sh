@@ -1,27 +1,31 @@
 #!/bin/bash
 set -euo pipefail
 
-if [[ $# != 2 && $# != 3 ]]; then
-    echo "Usage: $0 STEAM_BASE_DIRECTORY NEW_OUTPUT.app [SHELLSHOCK_DEPOT_DIRECTORY]" >&2
-    exit 64
+validate_only=false
+if [[ "${1:-}" == --validate ]]; then
+    validate_only=true
+    shift
+    if [[ $# != 1 && $# != 2 ]]; then
+        echo "Usage: $0 --validate STEAM_BASE_DIRECTORY [SHELLSHOCK_DEPOT_DIRECTORY]" >&2
+        exit 64
+    fi
+    dlc_input="${2:-}"
+else
+    if [[ $# != 2 && $# != 3 ]]; then
+        echo "Usage: $0 STEAM_BASE_DIRECTORY NEW_OUTPUT.app [SHELLSHOCK_DEPOT_DIRECTORY]" >&2
+        exit 64
+    fi
+    dlc_input="${3:-}"
 fi
 [[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] || { echo "Apple Silicon macOS required." >&2; exit 69; }
 root=$(cd "$(dirname "$0")" && pwd)
-base=$(cd "$1" && pwd)
-case "$2" in *.app) ;; *) echo "Output path must end in .app." >&2; exit 64;; esac
-output="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
-[[ ! -e "$output" && ! -L "$output" ]] || { echo "Output already exists: $output" >&2; exit 73; }
+base=$(cd "$1" && pwd -P)
+shellshock_asset=Content/2d/Animations/BG/Survival/Aftermath/Aftermath.zpbn
 dlc=""
-if [[ $# == 3 ]]; then
-    dlc=$(cd "$3" && pwd)
-    test -s "$dlc/Content/2d/Animations/BG/Survival/Aftermath/Aftermath.zpbn"
+if [[ -n "$dlc_input" ]]; then
+    dlc=$(cd "$dlc_input" && pwd -P)
+    [[ -s "$dlc/$shellshock_asset" ]] || { echo "Dimension Shellshock depot is missing its Aftermath asset." >&2; exit 65; }
 fi
-for tool in brew git curl cmake ninja codesign ditto rsync; do command -v "$tool" >/dev/null; done
-for dep in mono sdl2-compat faudio; do brew list --versions "$dep" >/dev/null; done
-brew_prefix=$(brew --prefix)
-mono_prefix=$(brew --prefix mono)
-mono_lib="$mono_prefix/lib/mono/4.5"
-export PATH="$mono_prefix/bin:$PATH"
 
 verify() {
     local actual
@@ -31,7 +35,36 @@ verify() {
 verify 36435cc7e1063f76e4641c92f95601414b62c1faeda39a64ccc270eef6d82cc6 "$base/TMNT.exe"
 verify 02fae3072962c2304f9f086db1680d8111d24cbf2f16a362c262809c62e4e7de "$base/ParisEngine.dll"
 verify 5e1a85925bcac803f81377a6866c623c7c3c8744af283bd5711fb3f2b02fd623 "$base/Steamworks.NET.dll"
-test -s "$base/Content/Videos/TMNT_GameIntro.ogv"
+[[ -s "$base/Content/Videos/TMNT_GameIntro.ogv" ]] || { echo "The base depot is missing the game intro." >&2; exit 65; }
+
+if $validate_only; then
+    echo "Supported Steam game files validated."
+    if [[ -n "$dlc" || -s "$base/$shellshock_asset" ]]; then
+        echo "Dimension Shellshock content found."
+    else
+        echo "Dimension Shellshock content is absent. Import its depot to include it."
+    fi
+    echo "Radical Reptiles content comes with the supported base files. Steam checks ownership at play time."
+    exit 0
+fi
+
+case "$2" in *.app) ;; *) echo "Output path must end in .app." >&2; exit 64;; esac
+output_dir=$(cd "$(dirname "$2")" && pwd -P)
+output="$output_dir/$(basename "$2")"
+for input in "$base" "$dlc"; do
+    [[ -n "$input" ]] || continue
+    case "$output_dir/" in
+        "$input/"*) echo "Choose an output folder outside the imported game and DLC folders." >&2; exit 64;;
+    esac
+done
+[[ ! -e "$output" && ! -L "$output" ]] || { echo "Output already exists: $output" >&2; exit 73; }
+
+for tool in brew git curl cmake ninja codesign ditto rsync; do command -v "$tool" >/dev/null; done
+for dep in mono sdl2-compat faudio; do brew list --versions "$dep" >/dev/null; done
+brew_prefix=$(brew --prefix)
+mono_prefix=$(brew --prefix mono)
+mono_lib="$mono_prefix/lib/mono/4.5"
+export PATH="$mono_prefix/bin:$PATH"
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/shredders-revenge-build.XXXXXX")
 stage=$(mktemp -d "$(dirname "$output")/.shredders-stage.XXXXXX")

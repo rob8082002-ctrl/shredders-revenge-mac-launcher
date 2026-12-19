@@ -7,3 +7,6 @@
 !/Info.plist
 !/LICENSE
 !/*.cs
+!/Launcher.swift
+!/LauncherInfo.plist
+!/make-launcher.sh

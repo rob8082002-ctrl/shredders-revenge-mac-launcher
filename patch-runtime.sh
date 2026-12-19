@@ -14,7 +14,7 @@ done
 for tool in mcs mono; do
     command -v "$tool" >/dev/null || { echo "Install Mono development tools ($tool missing)." >&2; exit 69; }
 done
-work=$(mktemp -d)
+work=$(mktemp -d "${TMPDIR:-/tmp}/shredders-runtime.XXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 export MONO_PATH="$monomod"
 for tool in RestoreSteamDlc SupportBundledDlc FixShutdown; do
