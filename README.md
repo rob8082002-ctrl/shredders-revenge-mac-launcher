@@ -68,6 +68,8 @@ signature. The launcher log is in
 
 ## DLC and compatibility
 
+**DLC warning:** Start Steam and sign in to the account that owns the DLC before launching the game. Otherwise, both Dimension Shellshock and Radical Reptiles will appear locked.
+
 Steam’s own entitlement check runs at play time. The local compatibility
 check can also recognize DLC that Steam confirms is owned when the required
 content is present and the macOS client has no matching installed record.
